@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>割引き計算W</title>
-<meta name="claude:search" content="スマホ向けの割引き計算ツール。定価を入れて、1回目と2回目（W）の割引を％・割・円で重ねて計算し、税込の支払額と値引き額を表示する。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.json">
@@ -29,6 +28,9 @@ input[type=number]{width:100%;font-size:22px;padding:10px;border-radius:10px;bor
 .seg button.on{background:var(--ac);color:#fff}
 .res{display:flex;justify-content:space-between;padding:6px 0;font-size:15px}
 .big{font-size:30px;font-weight:700;color:var(--ac);text-align:right}
+.quick{display:flex;gap:6px;margin-top:10px}
+.quick button{flex:1;padding:11px 0;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px}
+.quick button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .clr{width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px}
 </style>
 </head>
@@ -46,6 +48,7 @@ input[type=number]{width:100%;font-size:22px;padding:10px;border-radius:10px;bor
 <input type="number" id="d1" inputmode="decimal" placeholder="例 20">
 <div class="seg" id="u1"><button data-u="p" class="on">％</button><button data-u="y">円</button></div>
 </div>
+<div class="quick" id="q1"></div>
 </div>
 
 <div class="card">
@@ -54,6 +57,7 @@ input[type=number]{width:100%;font-size:22px;padding:10px;border-radius:10px;bor
 <input type="number" id="d2" inputmode="decimal" placeholder="例 10">
 <div class="seg" id="u2"><button data-u="p" class="on">％</button><button data-u="y">円</button></div>
 </div>
+<div class="quick" id="q2"></div>
 </div>
 
 <div class="card">
@@ -100,6 +104,24 @@ seg('u1','u1','u');seg('u2','u2','u');seg('tax','tax','t',true);
 ['price','d1','d2'].forEach(i=>$(i).oninput=calc);
 $('clr').onclick=()=>{['price','d1','d2'].forEach(i=>$(i).value='');calc()};
 calc();
+function quick(n){
+const box=$('q'+n), inp=$('d'+n);
+[10,20,30,40,50].forEach(v=>{
+const b=document.createElement('button');b.textContent=v+'%';b.dataset.v=v;
+b.onclick=()=>{
+const same=st['u'+n]==='p'&&parseFloat(inp.value)===v;
+if(same){inp.value=''}else{
+inp.value=v;st['u'+n]='p';
+document.querySelectorAll('#u'+n+' button').forEach(x=>x.classList.toggle('on',x.dataset.u==='p'));}
+calc();mark(n)};
+box.appendChild(b)})}
+function mark(n){
+const v=parseFloat($('d'+n).value);
+document.querySelectorAll('#q'+n+' button').forEach(b=>b.classList.toggle('on',st['u'+n]==='p'&&+b.dataset.v===v))}
+quick(1);quick(2);
+['d1','d2'].forEach((id,i)=>$(id).addEventListener('input',()=>mark(i+1)));
+['u1','u2'].forEach((id,i)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>mark(i+1))));
+const _clr=$('clr').onclick;$('clr').onclick=()=>{_clr();mark(1);mark(2)};
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
 </body>
