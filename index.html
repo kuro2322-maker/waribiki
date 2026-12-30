@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>割引き計算W</title>
+<meta name="claude:search" content="スマホ向けの割引き計算ツール。定価を入れて、1回目と2回目（W）の割引を％・割・円で重ねて計算し、税込の支払額と値引き額を表示する。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="割引き計算W">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#e0475b">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1c1e21;--sub:#6b7280;--ac:#e0475b;--bd:#d9dce1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--card:#202327;--tx:#f0f1f3;--sub:#9aa0a8;--ac:#ff6b7f;--bd:#3a3e44}}
+:root[data-theme="dark"]{--bg:#15171a;--card:#202327;--tx:#f0f1f3;--sub:#9aa0a8;--ac:#ff6b7f;--bd:#3a3e44}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;padding:14px}
+h1{font-size:20px;margin:4px 0 12px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid var(--bd)}
+label{display:block;font-size:13px;color:var(--sub);margin-bottom:6px}
+input[type=number]{width:100%;font-size:22px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--bg);color:var(--tx);padding:11px 12px;font-size:15px}
+.seg button.on{background:var(--ac);color:#fff}
+.res{display:flex;justify-content:space-between;padding:6px 0;font-size:15px}
+.big{font-size:30px;font-weight:700;color:var(--ac);text-align:right}
+.clr{width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px}
+</style>
+</head>
+<body>
+<h1>割引き計算W</h1>
+
+<div class="card">
+<label>定価（円）</label>
+<input type="number" id="price" inputmode="decimal" placeholder="例 5800">
+</div>
+
+<div class="card">
+<label>割引き1</label>
+<div class="row">
+<input type="number" id="d1" inputmode="decimal" placeholder="例 20">
+<div class="seg" id="u1"><button data-u="p" class="on">％</button><button data-u="y">円</button></div>
+</div>
+</div>
+
+<div class="card">
+<label>割引き2（W・使わなければ空欄）</label>
+<div class="row">
+<input type="number" id="d2" inputmode="decimal" placeholder="例 10">
+<div class="seg" id="u2"><button data-u="p" class="on">％</button><button data-u="y">円</button></div>
+</div>
+</div>
+
+<div class="card">
+<label>消費税</label>
+<div class="seg" id="tax" style="width:100%">
+<button data-t="0" style="flex:1">なし</button><button data-t="8" style="flex:1">8%</button><button data-t="10" class="on" style="flex:1">10%</button>
+</div>
+<div style="font-size:12px;color:var(--sub);margin-top:6px">定価は税抜として計算し、割引後に税を足します</div>
+</div>
+
+<div class="card">
+<div class="res"><span>割引き後（税抜）</span><span id="net">-</span></div>
+<div class="res"><span>値引き合計</span><span id="off">-</span></div>
+<div class="res"><span>実質の割引率</span><span id="rate">-</span></div>
+<div class="res"><span>消費税</span><span id="tx">-</span></div>
+<div style="font-size:13px;color:var(--sub);margin-top:6px">支払額（税込）</div>
+<div class="big" id="total">-</div>
+</div>
+
+<button class="clr" id="clr">クリア</button>
+
+<script>
+const $=id=>document.getElementById(id);
+const st={u1:'p',u2:'p',tax:10};
+const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+function apply(p,v,u){if(!v)return p;return Math.max(0,u==='p'?p*(1-v/100):p-v)}
+function calc(){
+const p=parseFloat($('price').value);
+if(!p){['net','off','rate','tx','total'].forEach(i=>$(i).textContent='-');return}
+const a=apply(p,parseFloat($('d1').value),st.u1);
+const b=apply(a,parseFloat($('d2').value),st.u2);
+const net=Math.floor(b), t=Math.floor(net*st.tax/100);
+$('net').textContent=yen(net);
+$('off').textContent=yen(p-net);
+$('rate').textContent=(((p-net)/p)*100).toFixed(1)+'%';
+$('tx').textContent=yen(t);
+$('total').textContent=yen(net+t);
+}
+function seg(id,key,attr,num){
+document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));
+b.classList.add('on');st[key]=num?+b.dataset[attr]:b.dataset[attr];calc()})}
+seg('u1','u1','u');seg('u2','u2','u');seg('tax','tax','t',true);
+['price','d1','d2'].forEach(i=>$(i).oninput=calc);
+$('clr').onclick=()=>{['price','d1','d2'].forEach(i=>$(i).value='');calc()};
+calc();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
